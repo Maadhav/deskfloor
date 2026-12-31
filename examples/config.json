@@ -1,0 +1,12 @@
+{
+  "company": "Northwind",
+  "leadName": "Robin",
+  "theme": "loft",
+  "light": "auto",
+  "days": 7,
+  "notifications": true,
+  "projects": {
+    "shop-web": { "name": "Web shop", "department": "Storefront", "color": "#2f6fe0" },
+    "orders-api": { "name": "Orders", "department": "Platform", "color": "#1c9a80" }
+  }
+}

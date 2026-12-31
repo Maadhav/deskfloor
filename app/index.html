@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Deskfloor</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="3D office. The same information is in the side panel."></canvas>
+<div id="tags" aria-hidden="true"></div>
+<nav id="rail" aria-label="Views"></nav>
+<header id="top"></header>
+<nav id="lift" aria-label="Floors" hidden></nav>
+<main id="dock"><div id="view"></div><form id="composer" hidden><p id="chatnote"></p><div class="write"><textarea id="draft" rows="1" maxlength="8000" aria-label="Message"></textarea><button type="submit" class="btn main" id="sendbtn">Send</button></div></form></main>
+<div id="notice" role="status" hidden></div>
+<div id="tip" hidden></div>
+<dialog id="finder" aria-label="Search"></dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>

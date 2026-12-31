@@ -1,0 +1,14 @@
+{
+  "name": "codedecoders",
+  "description": "Tools for people who work with several Claude Code agents",
+  "owner": {
+    "name": "Codedecoders"
+  },
+  "plugins": [
+    {
+      "name": "deskfloor",
+      "source": "./",
+      "description": "See your Claude Code agents at work in a live 3D office, and who needs you"
+    }
+  ]
+}

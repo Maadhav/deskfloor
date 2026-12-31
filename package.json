@@ -1,0 +1,11 @@
+{
+  "name": "deskfloor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A live 3D office for your Claude Code agents. Runs only on your computer.",
+  "license": "MIT",
+  "author": "Codedecoders",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node scripts/deskfloor.mjs start", "test": "node --test" }
+}

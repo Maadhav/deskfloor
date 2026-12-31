@@ -1,0 +1,7 @@
+{
+  "name": "our-team-tools",
+  "owner": { "name": "Our team" },
+  "plugins": [
+    { "name": "deskfloor", "source": "./plugins/deskfloor", "description": "A live 3D office for your Claude Code agents" }
+  ]
+}
