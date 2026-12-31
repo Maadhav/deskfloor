@@ -2,13 +2,17 @@
 
 **See your Claude Code agents at work, and who needs you.**
 
-![A brick office building at night, one floor for each department, with an agent at every desk](docs/tower.jpg)
+[![Watch the ad: robots at their desks in a bright office, with the words Give your agents an office](docs/ad.jpg)](https://github.com/Maadhav/deskfloor/releases/download/v1.0.0/deskfloor-ad.mp4)
+
+[Watch the 35-second ad](https://github.com/Maadhav/deskfloor/releases/download/v1.0.0/deskfloor-ad.mp4) (downloads a 48 MB video)
 
 Deskfloor turns the Claude Code sessions on your computer into a live 3D office. Each session is an agent at a desk, each subagent a helper beside it, and a team lead keeps the board, answers messages and hands out work. Desks appear as agents arrive and go when they leave. With more than twenty agents the office becomes a building, with a floor for each department.
 
 - **It stays on your computer.** Nothing is sent anywhere, and there are no other packages to install.
 - **The page uses no tokens,** however long it stays open.
 - **It is free and open source.**
+
+![A brick office building at night, one floor for each department, with an agent at every desk](docs/tower.jpg)
 
 ## Install
 
