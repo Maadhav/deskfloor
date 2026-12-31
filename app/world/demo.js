@@ -362,7 +362,7 @@ export function crowd(v, n) {
     done: k('done'),
     asleep: k('asleep'),
     helpersWorking: hw,
-    headline: `${k('waiting')} agents need you. ${k('working')} agents are working with ${hw} helpers.`
+    headline: `${k('waiting')} ${k('waiting') === 1 ? 'agent needs' : 'agents need'} you. ${k('working')} agents are working with ${hw} ${hw === 1 ? 'helper' : 'helpers'}.`
   });
   return v;
 }
