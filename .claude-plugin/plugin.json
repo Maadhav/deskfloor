@@ -1,8 +1,8 @@
 {
   "name": "deskfloor",
   "version": "1.0.0",
-  "description": "See your Claude Code agents at work in a live 3D office, and who needs you: team lead, chat, task board, files each agent made, standups and usage. Runs only on your computer.",
+  "description": "The office for your zero human company (ZHC). See your Claude Code agents at work in live 3D, and who needs you: team lead, chat, task board, files each agent made, standups and usage. Runs only on your computer.",
   "author": { "name": "Codedecoders" },
   "license": "MIT",
-  "keywords": ["agents", "sessions", "dashboard", "office", "standup", "team"]
+  "keywords": ["zero-human-company", "zhc", "agents", "sessions", "dashboard", "office", "standup", "team"]
 }

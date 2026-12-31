@@ -1,18 +1,24 @@
 # Deskfloor
 
-**See your Claude Code agents at work, and who needs you.**
+**The office for your zero human company (ZHC).**
 
-[![Watch the ad: robots at their desks in a bright office, with the words Give your agents an office](docs/ad.jpg)](https://github.com/Maadhav/deskfloor/releases/download/v1.0.0/deskfloor-ad.mp4)
+[![Watch the ad: robots at their desks in a bright office, with the words Give your zero human company an office](docs/ad.jpg)](https://github.com/Maadhav/deskfloor/releases/download/v1.0.0/deskfloor-ad.mp4)
 
-[Watch the 35-second ad](https://github.com/Maadhav/deskfloor/releases/download/v1.0.0/deskfloor-ad.mp4) (downloads a 48 MB video)
+[Watch the 35-second ad](https://github.com/Maadhav/deskfloor/releases/download/v1.0.0/deskfloor-ad.mp4) (downloads a 50 MB video)
 
-Deskfloor turns the Claude Code sessions on your computer into a live 3D office. Each session is an agent at a desk, each subagent a helper beside it, and a team lead keeps the board, answers messages and hands out work. Desks appear as agents arrive and go when they leave. With more than twenty agents the office becomes a building, with a floor for each department.
+See your Claude Code agents at work, and who needs you. Deskfloor turns the Claude Code sessions on your computer into a live 3D office. Each session is an agent at a desk, each subagent a helper beside it, and a team lead keeps the board, answers messages and hands out work. Desks appear as agents arrive and go when they leave. With more than twenty agents the office becomes a building, with a floor for each department.
 
 - **It stays on your computer.** Nothing is sent anywhere, and there are no other packages to install.
 - **The page uses no tokens,** however long it stays open.
 - **It is free and open source.**
 
 ![A brick office building at night, one floor for each department, with an agent at every desk](docs/tower.jpg)
+
+## Zero human company?
+
+In a zero human company, AI agents do the work and nobody is on the payroll. Someone still makes the decisions, and that is you. Agents stop to ask questions, run into limits, and sometimes change the same file twice. With all of them in one office, you see it at a glance.
+
+Deskfloor is the office, not the company. It shows the agents you run in Claude Code and passes on your messages. It does not start a business or run one for you.
 
 ## Install
 
