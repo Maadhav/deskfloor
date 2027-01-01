@@ -1,6 +1,7 @@
 import { createRenderer } from './gfx/renderer.js';
 import { World, paintBoard, paintNames, paintSign } from './world/office.js';
 import { Floors } from './world/floors.js';
+import * as pace from './world/pace.js';
 import { demoView, crowd } from './world/demo.js';
 import { perspective, lookAt, mul4, clamp } from './gfx/math.js';
 import { h, icon, avatar, toast, copy, STATE, clock } from './ui/dom.js';
@@ -89,7 +90,7 @@ const app = {
     }
     fitSoon();
   },
-  hover(id) { if (hovered !== id) { hovered = id; wake(0.3); } },
+  hover(id) { if (hovered !== id) { hovered = id; once(); } },
   wall,
   render,
   async post(url, data, said) {
@@ -322,7 +323,7 @@ async function poll(now) {
       const j = await r.json(), changed = Object.keys(j.parts || {}).length || !app.raw;
       have = j.have;
       accept({ ...app.raw, ...j, ...j.parts });
-      if (changed) wake(1.5);
+      if (changed) once();
     }
     failed = 0;
     if (document.body.classList.contains('offline')) { document.body.classList.remove('offline'); notice.hidden = true; }
@@ -376,7 +377,7 @@ function chime(kind) {
 }
 function flights(v) {
   const last = v.messages.at(-1)?.at || 0;
-  if (seenMsg) for (const m of v.messages.filter((m) => m.at > seenMsg).slice(-6)) {
+  if (seenMsg && !pace.still(pulse())) for (const m of v.messages.filter((m) => m.at > seenMsg).slice(-6)) {
     const a = app.byId.get(m.from) || app.byId.get(m.to);
     world.send(
       m.from === 'you'
@@ -878,7 +879,7 @@ const madePic = document.createElement('canvas');
 function paintStands() {
   if (gfx && !tower && world.R && app.shelf.paint(madePic, world.stands(), world.theme)) {
     gfx.setPicture('made', madePic);
-    wake(0.3);
+    once();
   }
 }
 let carpetKey = '';
@@ -888,7 +889,7 @@ function paintCarpets() {
   carpetKey = key;
   paintNames(namePic, list, world.theme);
   gfx.setPicture('names', namePic);
-  wake(0.3);
+  once();
 }
 
 // ------------------------------------------------------------------ camera
@@ -1128,7 +1129,7 @@ addEventListener('keydown', (e) => {
   ); else if (e.key === 'PageDown') nextFloor(-1);
 });
 addEventListener('resize', fitSoon);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { wake(); poll(true); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { here(); once(); poll(true); } });
 
 // ------------------------------------------------------------------ name tags
 const tagEls = new Map();
@@ -1243,51 +1244,70 @@ function drawTags() {
 }
 
 // ------------------------------------------------------------------ every frame
-// Full speed only while something is moving. Agents that are just typing are drawn slowly, a quiet office is drawn once and left alone, and a hidden window is not drawn at all.
+// Thirty pictures a second only while the camera or somebody is moving, and smaller ones. When it stops, one full picture is drawn and held, and news means one more.
+// Agents that are just typing are drawn slowly while somebody is at the mouse, and a hidden window is not drawn at all. The sums are in world/pace.js.
 let lastT = 0,
   demoAt = 0,
   lively = 3,
+  held = false,
   input = 0,
   waiting = 0,
+  due = 0,
   pose = '',
   since = 0,
   frames = 0,
   slow = 0,
   offered = false;
 const clockNow = () => performance.now() / 1000;
-function wake(seconds = 0.6) {
-  lively = Math.max(lively, clockNow() + seconds);
-  if (waiting) {
+// one picture of what is there now, unless one is about to come anyway
+function once() {
+  if (waiting && due - performance.now() > 1000 / pace.MOVING) {
     clearTimeout(waiting);
     waiting = 0;
     requestAnimationFrame(frameLoop);
   }
 }
-function rate(t) {
-  if (t < lively || touch.size) return 60;
-  if (tower) return 0;
-  const people = [...world.people.values(), world.lead].filter(Boolean);
-  if (people.some((p) => p.path.length) || world.flights.length) return 60;
-  if (calm.matches || !people.some((p) => ['working', 'waiting'].includes(p.state))) return 0;
-  return document.hasFocus() && t - input < 45 && people.some((p) => p.state === 'working') ? 24 : 10;
+function wake(seconds = 0.6) {
+  lively = Math.max(lively, clockNow() + seconds);
+  once();
 }
+// what the pace depends on
+function pulse(t = clockNow()) {
+  const people = [...world.people.values()];
+  return {
+    calm: calm.matches,
+    wall: cam.wall,
+    idle: t - input,
+    lively: t < lively,
+    tower,
+    walking: world.flights.length > 0
+      || world.pops.size > 0
+      || !!world.settle
+      || [...people, world.lead].some((p) => p?.path.length),
+    standing: !!world.lead && !world.lead.seated,
+    typing: people.some((p) => p.state === 'working')
+  };
+}
+const rate = (t) => pace.rate(pulse(t));
 const schedule = (fps) => {
-  if (fps >= 60) requestAnimationFrame(frameLoop); else waiting = setTimeout(
-    () => { waiting = 0; requestAnimationFrame(frameLoop); },
-    fps ? Math.max(1, 1000 / fps - 6) : 60_000
-  );
+  const ms = fps ? 1000 / fps - 6 : 3_600_000;
+  due = performance.now() + ms;
+  waiting = setTimeout(() => { waiting = 0; requestAnimationFrame(frameLoop); }, ms);
 };
-for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(
-  e,
-  () => { input = clockNow(); },
-  { passive: true, capture: true }
-);
-for (const e of ['focus', 'resize']) addEventListener(e, () => wake());
+// Somebody is here. After a rest the next picture is a long way off, so the first move asks for one, and the hands go on from there.
+function here() {
+  const rested = clockNow() - input > pace.REST;
+  input = clockNow();
+  if (rested) once();
+}
+for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(e, here, { passive: true, capture: true });
+addEventListener('focus', () => { here(); once(); });
+addEventListener('resize', () => once());
 calm.addEventListener('change', () => wake());
 function frameLoop(ms) {
   const t = ms / 1000;
   if (t - lastT < 0.0125) return void requestAnimationFrame(frameLoop);
-  const gap = t - lastT, dt = Math.min(0.12, gap || 0.016);
+  const gap = t - lastT, dt = held ? 1 / 30 : Math.min(0.3, gap || 0.016); // after a rest, begin gently
   lastT = t;
   if (!gfx || !(world.R || (tower && world.tower))) return schedule(10);
   const size = `${innerWidth}x${innerHeight}${tower ? `t${world.tower.floors.length}` : world.R.key}${dock.hidden}${dock.offsetWidth}`;
@@ -1329,7 +1349,7 @@ function frameLoop(ms) {
     cam.at = cam.at.map((v, i) => v + (g.at[i] - v) * k);
     cam.ap += (g.ap - cam.ap) * k;
   }
-  if (DEMO && !tower && t > demoAt) {
+  if (DEMO && !tower && t > demoAt && !pace.still(pulse(t))) {
     demoAt = t + 5.5;
     const m = [['a1', 'a1h1'], ['a1h2', 'a1'], ['a3', 'lead'], ['lead', 'a2'], ['a1', 'a3'], ['a3h1', 'a3']][
       Math.floor(t / 5.5) % 6
@@ -1342,21 +1362,26 @@ function frameLoop(ms) {
     moved = now !== pose;
   pose = now;
   if (moved) lively = Math.max(lively, t + 0.35);
-  const fps = rate(t), reuse = !moved && t > lively && since < 3;
-  since = reuse ? since + 1 : 0;
-  schedule(fps);
-  if (fps === 60 && moved && app.config.quality === 'full' && !offered && document.hasFocus()) {
+  const beat = pulse(t),
+    fps = pace.rate(beat),
+    still = pace.still(beat),
+    effort = pace.effort(fps, beat, moved, since);
+  since = effort.reuse ? since + 1 : 0;
+  if (fps === pace.MOVING && moved && app.config.quality === 'full' && !offered && document.hasFocus()) {
     frames++;
     slow += gap;
-    if (frames === 90) { if (slow / frames > 0.045) offerLight(); frames = slow = 0; }
+    if (frames === 90) { if (slow / frames > 0.06) offerLight(); frames = slow = 0; }
   }
   const scene = tower
     ? world.towerScene()
-    : world.update(dt, t, calm.matches),
-    eye = eyeOf(cam.th, cam.ph, cam.d, cam.at);
+    : world.update(fps ? dt : 1, t, still),
+    eye = eyeOf(cam.th, cam.ph, cam.d, cam.at),
+    next = rate(t) || (effort.small ? pace.MOVING : 0); // somebody may have set off in this very picture, and a small one is never the last
+  held = !next;
+  schedule(next);
   gfx.render({
     ...scene,
-    reuse,
+    ...effort,
     eye,
     at: cam.at,
     fov: cam.fov,

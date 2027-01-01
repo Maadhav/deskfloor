@@ -134,6 +134,16 @@ export function paintNames(cv, list, theme) {
   }
 }
 
+// Helpers are listed by who did something last. Each keeps the chair they have, and a new one takes the first free chair.
+export function chairs(helpers, had = new Map(), n = HELPERS.length) {
+  const now = helpers.slice(0, n), free = new Set(Array.from({ length: n }, (_, i) => i));
+  for (const id of now) free.delete(had.get(id));
+  return new Map(now.map((id) => {
+    const k = had.get(id) ?? [...free][0];
+    free.delete(k);
+    return [id, k];
+  }));
+}
 export class World {
   constructor(gfx) {
     this.gfx = gfx;
@@ -223,7 +233,9 @@ export class World {
       this.R = R;
       if (old && !first) this.shift(R.x0 - old.x0, R.z0 - old.z0);
     }
-    const loungers = mains.filter((a) => a.state === 'done'), seen = new Set(), helperSeat = new Map();
+    const loungers = mains.filter((a) => a.state === 'done'), seen = new Set(), teams = new Map();
+    for (const a of view.agents) if (a.parent) teams.set(a.parent, [...(teams.get(a.parent) || []), a.id]);
+    this.chairs = new Map([...teams].map(([id, helpers]) => [id, chairs(helpers, this.chairs?.get(id))]));
     for (const a of view.agents) {
       const main = !a.parent;
       let spot;
@@ -233,9 +245,8 @@ export class World {
         spot = this.spot(a, cell, loungers.indexOf(a));
       } else {
         if (!ids.has(a.parent)) continue;
-        const k = helperSeat.get(a.parent) || 0;
-        helperSeat.set(a.parent, k + 1);
-        if (k >= HELPERS.length) continue;
+        const k = this.chairs.get(a.parent).get(a.id);
+        if (k === undefined) continue;
         spot = this.helperSpot(this.R.at[seats.get(a.parent)], k);
       }
       seen.add(a.id);
@@ -263,7 +274,7 @@ export class World {
       p.color = color;
       p.state = a.state;
       p.cell = this.seats.get(a.parent || a.id);
-      p.slot = main ? -1 : helperSeat.get(a.parent) - 1;
+      p.slot = main ? -1 : this.chairs.get(a.parent).get(a.id);
       this.go(p, spot, false);
       p.next = spot;
       p.mood = {
@@ -799,7 +810,7 @@ export class World {
     if (!R) return null;
     const kit = this.kit, W = this.T.name, step = calm ? 100 : dt;
     const boss = this.lead;
-    if (!boss.seated && t > boss.until && boss.act !== 'back') {
+    if (!boss.seated && (calm || t > boss.until) && boss.act !== 'back') { // no walk to the board when everything holds still
       boss.path = [[R.lead.x + 1.62, R.lead.z - 0.7], [R.lead.x, R.lead.z - 0.66 * boss.s]];
       boss.act = 'back';
       boss.target = { yaw: 0 };
