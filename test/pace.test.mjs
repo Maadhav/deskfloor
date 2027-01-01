@@ -8,7 +8,7 @@ const s = (o = {}) => ({ calm: false, wall: false, idle: 5, lively: false, tower
 test('a quiet office is drawn once and held', () => {
   assert.equal(rate(s()), 0);
   assert.equal(rate(s({ tower: true, typing: true })), 0);
-  assert.deepEqual(effort(0, s(), false, 3), { small: false, keepShadows: false, reuse: false });
+  assert.deepEqual(effort(0, s(), false, 3), { passing: false, keepShadows: false, reuse: false });
 });
 test('hands type slowly, and rest when nobody has touched the mouse for a while', () => {
   assert.equal(rate(s({ typing: true })), TYPING);
@@ -26,10 +26,11 @@ test('full speed is only for the camera and for people on their way', () => {
   assert.equal(rate(s({ walking: true })), MOVING);
   assert.equal(rate(s({ lively: true, tower: true })), MOVING);
 });
-test('a moving picture is a smaller one, and the last one is always full', () => {
-  assert.equal(effort(MOVING, s({ lively: true }), true, 0).small, true);
-  assert.equal(effort(TYPING, s({ typing: true }), false, 0).small, false);
-  assert.equal(effort(0, s(), false, 0).small, false);
+test('a picture drawn in passing is never the one that is held', () => {
+  assert.equal(effort(MOVING, s({ lively: true }), true, 0).passing, true);
+  assert.equal(effort(TYPING, s({ typing: true }), false, 0).passing, false);
+  assert.equal(effort(0, s(), false, 0).passing, false);
+  assert.equal(effort(TYPING, s({ typing: true }), false, Infinity).reuse, false); // the first one after a turn
 });
 test('shadows are kept while only the camera moves', () => {
   assert.equal(effort(MOVING, s({ lively: true }), true, 0).keepShadows, true);

@@ -17,7 +17,7 @@ export const rate = (s) => {
 export const effort = (fps, s, turned, since) => {
   const quick = fps === MOVING && !still(s);
   return {
-    small: quick, // fewer pixels while it moves; the next picture that stands still is a full one
+    passing: quick, // drawn on the way to somewhere, so never the one that is held
     keepShadows: quick && !s.walking && !s.tower, // the sun and the room stand still while you look around
     reuse: fps === TYPING && !turned && since < 12
   };

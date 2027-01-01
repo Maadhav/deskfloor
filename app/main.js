@@ -863,6 +863,7 @@ function paintWall() {
   boardKey = key;
   paintBoard(boardPic, { ...v, now: Date.now() }, world.theme, app.config.leadName);
   gfx.setPicture('board', boardPic);
+  once(); // the clock moves on in a quiet office too
 }
 
 let signKey = '', signWide = 0;
@@ -1244,7 +1245,7 @@ function drawTags() {
 }
 
 // ------------------------------------------------------------------ every frame
-// Thirty pictures a second only while the camera or somebody is moving, and smaller ones. When it stops, one full picture is drawn and held, and news means one more.
+// Thirty pictures a second only while the camera or somebody is moving. When it stops, one full picture is drawn and held, and news means one more.
 // Agents that are just typing are drawn slowly while somebody is at the mouse, and a hidden window is not drawn at all. The sums are in world/pace.js.
 let lastT = 0,
   demoAt = 0,
@@ -1285,7 +1286,7 @@ function pulse(t = clockNow()) {
       || !!world.settle
       || [...people, world.lead].some((p) => p?.path.length),
     standing: !!world.lead && !world.lead.seated,
-    typing: people.some((p) => p.state === 'working')
+    typing: people.some((p) => ['working', 'waiting'].includes(p.state)) // whoever asks for you keeps waving
   };
 }
 const rate = (t) => pace.rate(pulse(t));
@@ -1366,17 +1367,17 @@ function frameLoop(ms) {
     fps = pace.rate(beat),
     still = pace.still(beat),
     effort = pace.effort(fps, beat, moved, since);
-  since = effort.reuse ? since + 1 : 0;
+  since = effort.reuse ? since + 1 : effort.keepShadows ? Infinity : 0; // after a turn, everything is worked out anew once
   if (fps === pace.MOVING && moved && app.config.quality === 'full' && !offered && document.hasFocus()) {
     frames++;
-    slow += gap;
+    slow += dt; // not the gap: a rest before this picture does not make the computer slow
     if (frames === 90) { if (slow / frames > 0.06) offerLight(); frames = slow = 0; }
   }
   const scene = tower
     ? world.towerScene()
     : world.update(fps ? dt : 1, t, still),
     eye = eyeOf(cam.th, cam.ph, cam.d, cam.at),
-    next = rate(t) || (effort.small ? pace.MOVING : 0); // somebody may have set off in this very picture, and a small one is never the last
+    next = rate(t) || (effort.passing ? pace.MOVING : 0); // somebody may have set off or sat down in this very picture, so one more settles it
   held = !next;
   schedule(next);
   gfx.render({

@@ -261,18 +261,11 @@ export function createRenderer(canvas) {
   ]) gl.samplerParameteri(compare, k, v);
   const samples = Math.min(4, gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES)?.[0] || 0);
 
-  // The full picture and the smaller one drawn while something moves each keep their targets, so going from one to the other makes nothing new.
   let T = null, kept = false, shaded = '';
-  const sets = [];
   const resize = (w, h, detail) => {
     if (T && T.w === w && T.h === h && T.detail === detail) return;
     kept = false;
-    const i = sets.findIndex((s) => s.w === w && s.h === h && s.detail === detail);
-    if (i >= 0) { sets.push(T = sets.splice(i, 1)[0]); return; }
-    if (sets.length > 1) {
-      const o = sets.shift();
-      [o.pre, o.ao, o.ao1, o.ao2, o.hdr, o.lens, o.refl, o.ms, ...o.bloom].forEach(drop);
-    }
+    if (T) [T.pre, T.ao, T.ao1, T.ao2, T.hdr, T.lens, T.refl, T.ms, ...T.bloom].forEach(drop);
     const half = [Math.max(2, w >> 1), Math.max(2, h >> 1)], bloom = [];
     for (let k = 1; k <= 6 && Math.min(w, h) >> k > 4; k++) bloom.push(target(w >> k, h >> k, gl.R11F_G11F_B10F));
     const ms = { fb: gl.createFramebuffer(), crb: gl.createRenderbuffer(), rb: gl.createRenderbuffer(), w, h };
@@ -296,7 +289,6 @@ export function createRenderer(canvas) {
       lens: target(w, h, gl.RGBA16F),
       refl: target(...half, gl.RGBA16F, true, gl.LINEAR, Math.floor(Math.log2(Math.max(...half))) + 1)
     };
-    sets.push(T);
   };
 
   const pics = new Map(), none = texture(1, 1, gl.RGBA8);
@@ -401,10 +393,9 @@ export function createRenderer(canvas) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     },
-    // scene: { solid:[Layer], glass:[Layer], panels, lamps, look, eye, at, fov, radius, centre, time, detail, focus, aperture, small, keepShadows, reuse }
+    // scene: { solid:[Layer], glass:[Layer], panels, lamps, look, eye, at, fov, radius, centre, time, detail, focus, aperture, keepShadows, reuse }
     render(scene) {
-      const full = (window.devicePixelRatio || 1) * (scene.detail === "light" ? 0.66 : 1),
-        dpr = scene.small ? Math.min(full, Math.max(1, full * 0.62)) : full,
+      const dpr = (window.devicePixelRatio || 1) * (scene.detail === "light" ? 0.66 : 1),
         w = Math.round(canvas.clientWidth * dpr),
         h = Math.round(canvas.clientHeight * dpr);
       if (w < 8 || h < 8) return;
